@@ -1,0 +1,149 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/office_builder.gd" id="3_office"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/build_editor.gd" id="5_editor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.05, 0.08, 0.12, 1)
+sky_horizon_color = Color(0.12, 0.18, 0.2, 1)
+ground_bottom_color = Color(0.03, 0.04, 0.05, 1)
+ground_horizon_color = Color(0.1, 0.14, 0.16, 1)
+
+[sub_resource type="Sky" id="Sky1"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky1")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.55, 0.6, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.35
+fog_enabled = true
+fog_light_color = Color(0.1, 0.14, 0.16, 1)
+fog_density = 0.006
+fog_aerial_perspective = 0.35
+
+[node name="World" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 14, 6)
+rotation_degrees = Vector3(-52, 38, 0)
+light_color = Color(0.82, 0.9, 0.95, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Office" type="Node3D" parent="."]
+script = ExtResource("3_office")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8)
+
+[node name="CameraRig" parent="." instance=ExtResource("2_camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+target_path = NodePath("../Player")
+
+[node name="BuildEditor" type="Node3D" parent="."]
+script = ExtResource("5_editor")
+
+[node name="Placed" type="Node3D" parent="BuildEditor"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 480.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.62, 0.92, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+text = "SOC FLOOR"
+
+[node name="Help" type="Label" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -92.0
+offset_right = 640.0
+offset_bottom = -24.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.7, 0.82, 0.84, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "WASD move   Shift sprint   Mouse aim
+Q/E or middle-mouse rotate camera   Scroll zoom"
+
+[node name="EditorToggle" type="Button" parent="HUD/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 18.0
+offset_right = -28.0
+offset_bottom = 56.0
+grow_horizontal = 0
+focus_mode = 0
+toggle_mode = true
+theme_override_colors/font_color = Color(0.75, 0.95, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "EDITOR MODE"
+
+[node name="Palette" type="HBoxContainer" parent="HUD/Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 64.0
+offset_right = -28.0
+offset_bottom = 104.0
+grow_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="Wall" type="Button" parent="HUD/Root/Palette"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+button_pressed = true
+text = "WALL"
+
+[node name="Door" type="Button" parent="HUD/Root/Palette"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+text = "DOOR"
+
+[node name="Window" type="Button" parent="HUD/Root/Palette"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+toggle_mode = true
+text = "WINDOW"
